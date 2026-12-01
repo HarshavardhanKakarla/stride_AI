@@ -11,7 +11,7 @@ export const DEFAULT_OVERLAYS = Object.freeze({
   jointLabels: false,
   jointAngles: true,
   centerOfMass: true,
-  stridePath: false,
+  stridePath: true,
   groundContact: true,
   pelvicAlignment: true,
   shoulderAlignment: false,
@@ -20,6 +20,7 @@ export const DEFAULT_OVERLAYS = Object.freeze({
 export const INSPECTABLE_JOINTS = Object.freeze([
   {
     id: 'head',
+    shortLabel: 'Head',
     landmarkIndex: LandmarkIndex.NOSE,
     label: 'Head Alignment',
     metricKey: 'headAlignment',
@@ -30,6 +31,7 @@ export const INSPECTABLE_JOINTS = Object.freeze([
   },
   {
     id: 'left_shoulder',
+    shortLabel: 'L Shoulder',
     landmarkIndex: LandmarkIndex.LEFT_SHOULDER,
     label: 'Left Shoulder',
     metricKey: 'shoulderAngleLeft',
@@ -40,6 +42,7 @@ export const INSPECTABLE_JOINTS = Object.freeze([
   },
   {
     id: 'right_shoulder',
+    shortLabel: 'R Shoulder',
     landmarkIndex: LandmarkIndex.RIGHT_SHOULDER,
     label: 'Right Shoulder',
     metricKey: 'shoulderAngleRight',
@@ -50,6 +53,7 @@ export const INSPECTABLE_JOINTS = Object.freeze([
   },
   {
     id: 'left_hip',
+    shortLabel: 'L Hip',
     landmarkIndex: LandmarkIndex.LEFT_HIP,
     label: 'Left Hip Extension',
     metricKey: 'hipExtensionLeft',
@@ -60,6 +64,7 @@ export const INSPECTABLE_JOINTS = Object.freeze([
   },
   {
     id: 'right_hip',
+    shortLabel: 'R Hip',
     landmarkIndex: LandmarkIndex.RIGHT_HIP,
     label: 'Right Hip Extension',
     metricKey: 'hipExtensionRight',
@@ -70,6 +75,7 @@ export const INSPECTABLE_JOINTS = Object.freeze([
   },
   {
     id: 'left_knee',
+    shortLabel: 'L Knee',
     landmarkIndex: LandmarkIndex.LEFT_KNEE,
     label: 'Left Knee Flexion',
     metricKey: 'kneeFlexionLeft',
@@ -80,6 +86,7 @@ export const INSPECTABLE_JOINTS = Object.freeze([
   },
   {
     id: 'right_knee',
+    shortLabel: 'R Knee',
     landmarkIndex: LandmarkIndex.RIGHT_KNEE,
     label: 'Right Knee Flexion',
     metricKey: 'kneeFlexionRight',
@@ -90,6 +97,7 @@ export const INSPECTABLE_JOINTS = Object.freeze([
   },
   {
     id: 'left_ankle',
+    shortLabel: 'L Ankle',
     landmarkIndex: LandmarkIndex.LEFT_ANKLE,
     label: 'Left Ankle Dorsiflexion',
     metricKey: 'ankleDorsiflexionLeft',
@@ -100,6 +108,7 @@ export const INSPECTABLE_JOINTS = Object.freeze([
   },
   {
     id: 'right_ankle',
+    shortLabel: 'R Ankle',
     landmarkIndex: LandmarkIndex.RIGHT_ANKLE,
     label: 'Right Ankle Dorsiflexion',
     metricKey: 'ankleDorsiflexionRight',
@@ -110,3 +119,30 @@ export const INSPECTABLE_JOINTS = Object.freeze([
   },
 ]);
 
+/**
+ * Maps any major MediaPipe body landmark (including ears, elbows, wrists, heels, toes)
+ * to its corresponding inspectable joint ID so every limb tap is responsive.
+ */
+export const LANDMARK_TO_INSPECTABLE_ID = Object.freeze({
+  [LandmarkIndex.NOSE]: 'head',
+  [LandmarkIndex.LEFT_EYE]: 'head',
+  [LandmarkIndex.RIGHT_EYE]: 'head',
+  [LandmarkIndex.LEFT_EAR]: 'head',
+  [LandmarkIndex.RIGHT_EAR]: 'head',
+  [LandmarkIndex.LEFT_SHOULDER]: 'left_shoulder',
+  [LandmarkIndex.LEFT_ELBOW]: 'left_shoulder',
+  [LandmarkIndex.LEFT_WRIST]: 'left_shoulder',
+  [LandmarkIndex.RIGHT_SHOULDER]: 'right_shoulder',
+  [LandmarkIndex.RIGHT_ELBOW]: 'right_shoulder',
+  [LandmarkIndex.RIGHT_WRIST]: 'right_shoulder',
+  [LandmarkIndex.LEFT_HIP]: 'left_hip',
+  [LandmarkIndex.RIGHT_HIP]: 'right_hip',
+  [LandmarkIndex.LEFT_KNEE]: 'left_knee',
+  [LandmarkIndex.RIGHT_KNEE]: 'right_knee',
+  [LandmarkIndex.LEFT_ANKLE]: 'left_ankle',
+  [LandmarkIndex.LEFT_HEEL]: 'left_ankle',
+  [LandmarkIndex.LEFT_FOOT_INDEX]: 'left_ankle',
+  [LandmarkIndex.RIGHT_ANKLE]: 'right_ankle',
+  [LandmarkIndex.RIGHT_HEEL]: 'right_ankle',
+  [LandmarkIndex.RIGHT_FOOT_INDEX]: 'right_ankle',
+});

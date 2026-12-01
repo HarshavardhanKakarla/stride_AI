@@ -4,11 +4,12 @@
 
 import React from 'react';
 import { StyleSheet, View } from 'react-native';
+import { Ionicons } from '@expo/vector-icons';
 import { Card, Text, Badge, IconButton, useTheme } from '../../../platform/design';
 import { INSPECTABLE_JOINTS } from '../constants/replayConfig';
 
 export function JointInspector({ selectedJointId, angles, onClose }) {
-  const { spacing } = useTheme();
+  const { colors, spacing } = useTheme();
   if (!selectedJointId || !angles) return null;
 
   const joint = INSPECTABLE_JOINTS.find((j) => j.id === selectedJointId);
@@ -33,7 +34,12 @@ export function JointInspector({ selectedJointId, angles, onClose }) {
             style={{ marginTop: 4 }}
           />
         </View>
-        <IconButton icon="✕" label="Close inspector" onPress={onClose} size={34} />
+        <IconButton
+          icon={<Ionicons name="close" size={18} color={colors.textPrimary} />}
+          label="Close inspector"
+          onPress={onClose}
+          size={34}
+        />
       </View>
 
       <View style={[styles.metricsRow, { marginTop: spacing.md }]}>
@@ -78,4 +84,3 @@ const styles = StyleSheet.create({
 });
 
 export default JointInspector;
-

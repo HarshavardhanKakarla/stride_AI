@@ -27,6 +27,8 @@ const useAnimatedProps = (updater) => {
 const useAnimatedReaction = jest.fn();
 const useAnimatedScrollHandler = jest.fn(() => jest.fn());
 const useAnimatedRef = () => React.useRef(null);
+const useEvent = jest.fn((handler) => handler);
+const useHandler = jest.fn(() => ({ context: {}, doDependenciesDiffer: false }));
 
 const withTiming = (toValue, _config, callback) => {
   if (typeof callback === 'function') {
@@ -121,6 +123,8 @@ module.exports = {
   useAnimatedReaction,
   useAnimatedScrollHandler,
   useAnimatedRef,
+  useEvent,
+  useHandler,
   withTiming,
   withSpring,
   withDelay,

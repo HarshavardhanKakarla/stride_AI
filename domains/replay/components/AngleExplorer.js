@@ -42,7 +42,7 @@ export function AngleExplorer({ angles, visible = true }) {
 const styles = StyleSheet.create({
   container: {
     position: 'absolute',
-    top: 12,
+    top: 52,
     right: 12,
     padding: 8,
     gap: 4,

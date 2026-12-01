@@ -1,5 +1,5 @@
 /**
- * @fileoverview Custom expo-video player wrapper synced to frame index.
+ * @fileoverview Custom expo-video player wrapper emitting high-frequency time updates for skeleton sync.
  */
 
 import React, { forwardRef, useEffect, useImperativeHandle } from 'react';
@@ -7,21 +7,28 @@ import { StyleSheet, View } from 'react-native';
 import { VideoView, useVideoPlayer } from 'expo-video';
 import { Text, useTheme } from '../../../platform/design';
 
-function ActiveVideoPlayer({ videoUri, fps, onFrameUpdate, onLoad, style, playerRef }) {
+function ActiveVideoPlayer({ videoUri, onTimeUpdate, onLoad, onPlayStateChange, style, playerRef }) {
   const source = videoUri || null;
   const player = useVideoPlayer(source, (instance) => {
     instance.loop = false;
-    instance.timeUpdateEventInterval = 1 / Math.max(1, fps);
+    instance.timeUpdateEventInterval = 0.04;
   });
 
   useEffect(() => {
     if (!player) return undefined;
 
     const timeSub = player.addListener?.('timeUpdate', (payload) => {
-      if (onFrameUpdate && typeof payload?.currentTime === 'number') {
-        const frameIdx = Math.round(payload.currentTime * fps);
-        onFrameUpdate(frameIdx, Boolean(player.playing));
+      if (onTimeUpdate && typeof payload?.currentTime === 'number') {
+        onTimeUpdate(Math.round(payload.currentTime * 1000), Boolean(player.playing));
       }
+    });
+
+    const playSub = player.addListener?.('playingChange', (payload) => {
+      onPlayStateChange?.(Boolean(payload?.isPlaying));
+    });
+
+    const endSub = player.addListener?.('playToEnd', () => {
+      onPlayStateChange?.(false);
     });
 
     const statusSub = player.addListener?.('statusChange', (payload) => {
@@ -35,9 +42,11 @@ function ActiveVideoPlayer({ videoUri, fps, onFrameUpdate, onLoad, style, player
 
     return () => {
       timeSub?.remove?.();
+      playSub?.remove?.();
+      endSub?.remove?.();
       statusSub?.remove?.();
     };
-  }, [player, fps, onFrameUpdate, onLoad]);
+  }, [player, onTimeUpdate, onLoad, onPlayStateChange]);
 
   useImperativeHandle(
     playerRef,
@@ -49,17 +58,15 @@ function ActiveVideoPlayer({ videoUri, fps, onFrameUpdate, onLoad, style, player
         player.pause();
       },
       setPositionAsync: async (positionMillis) => {
-        player.currentTime = Math.max(0, positionMillis / 1000);
-        if (onFrameUpdate) {
-          const frameIdx = Math.round((positionMillis / 1000) * fps);
-          onFrameUpdate(frameIdx, Boolean(player.playing));
-        }
+        const clampedMs = Math.max(0, positionMillis);
+        player.currentTime = clampedMs / 1000;
+        onTimeUpdate?.(clampedMs, Boolean(player.playing));
       },
       setRateAsync: async (rate) => {
         player.playbackRate = rate;
       },
     }),
-    [player, fps, onFrameUpdate]
+    [player, onTimeUpdate]
   );
 
   return (
@@ -73,7 +80,7 @@ function ActiveVideoPlayer({ videoUri, fps, onFrameUpdate, onLoad, style, player
 }
 
 export const VideoPlayer = forwardRef(function VideoPlayer(
-  { videoUri, fps = 30, onFrameUpdate, onLoad, style },
+  { videoUri, fps = 30, onTimeUpdate, onFrameUpdate, onLoad, onPlayStateChange, style },
   ref
 ) {
   const { colors } = useTheme();
@@ -88,12 +95,19 @@ export const VideoPlayer = forwardRef(function VideoPlayer(
     );
   }
 
+  const handleTime = (ms, playing) => {
+    onTimeUpdate?.(ms, playing);
+    if (onFrameUpdate) {
+      onFrameUpdate(Math.round((ms / 1000) * fps), playing);
+    }
+  };
+
   return (
     <ActiveVideoPlayer
       videoUri={videoUri}
-      fps={fps}
-      onFrameUpdate={onFrameUpdate}
+      onTimeUpdate={handleTime}
       onLoad={onLoad}
+      onPlayStateChange={onPlayStateChange}
       style={style}
       playerRef={ref}
     />
