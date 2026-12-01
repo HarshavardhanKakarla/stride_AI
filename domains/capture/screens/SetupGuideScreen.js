@@ -1,22 +1,22 @@
 /**
- * @fileoverview Pre-recording camera placement and lighting setup guide screen.
+ * @fileoverview Minimal icon-driven pre-recording framing check screen.
  */
 
 import React from 'react';
 import { ScrollView, StyleSheet, View } from 'react-native';
-import { SafeScreen, Text, Card, Button, Badge, useTheme } from '../../../platform/design';
+import { Ionicons } from '@expo/vector-icons';
+import { SafeScreen, Text, Card, Button, IconButton, useTheme } from '../../../platform/design';
 import { AngleGuide } from '../components/AngleGuide';
 import { useCaptureStore } from '../store/captureStore';
 
 const CHECKLIST = [
-  { title: 'Full Body in Frame', detail: 'Ensure head-to-toe visibility throughout the entire stride.' },
-  { title: 'Distance 3–5 Meters', detail: 'Place tripod or phone on a stable surface perpendicular or aligned to path.' },
-  { title: 'Good Lighting', detail: 'Outdoor daylight or bright indoor gym lighting improves landmark accuracy.' },
-  { title: 'Minimal Loose Clothing', detail: 'Fitted running attire helps MediaPipe track hip, knee, and ankle joints.' },
+  { icon: 'body-outline', title: 'Full Body Visible', detail: 'Head-to-toe framing across strides' },
+  { icon: 'resize-outline', title: '3–5m Distance', detail: 'Stable tripod at hip height' },
+  { icon: 'sunny-outline', title: 'Clear Lighting', detail: 'Daylight or bright indoor space' },
 ];
 
 export function SetupGuideScreen({ navigation, route }) {
-  const { spacing } = useTheme();
+  const { colors, radii, spacing } = useTheme();
   const storeAngle = useCaptureStore((s) => s.selectedAngle);
   const cameraAngle = route?.params?.cameraAngle || storeAngle || 'side';
 
@@ -26,29 +26,40 @@ export function SetupGuideScreen({ navigation, route }) {
         contentContainerStyle={[styles.scroll, { padding: spacing.lg }]}
         showsVerticalScrollIndicator={false}
       >
-        <Text variant="label" color="accent">
-          STEP 2 OF 3
-        </Text>
-        <Text variant="h1" style={{ marginTop: spacing.xs }}>
-          Camera Setup Guide
-        </Text>
-        <Text variant="body" color="secondary" style={{ marginTop: spacing.xs, marginBottom: spacing.lg }}>
-          Follow these guidelines for clinical-grade pose tracking at 25–30 FPS.
+        <View style={styles.header}>
+          <IconButton
+            icon={<Ionicons name="arrow-back" size={20} color={colors.textPrimary} />}
+            label="Back"
+            onPress={() => navigation?.goBack()}
+          />
+          <IconButton
+            icon={<Ionicons name="book-outline" size={20} color={colors.primary} />}
+            label="User Manual"
+            onPress={() => navigation?.navigate('Manual')}
+          />
+        </View>
+
+        <Text variant="h2" style={{ marginTop: spacing.md, marginBottom: spacing.md }}>
+          Framing Check
         </Text>
 
         <AngleGuide cameraAngle={cameraAngle} />
 
-        <Card style={{ marginTop: spacing.lg }}>
-          <Text variant="h4" style={{ marginBottom: spacing.md }}>
-            Pre-Flight Checklist
-          </Text>
+        <Card style={{ marginTop: spacing.md }}>
           <View style={{ gap: spacing.md }}>
-            {CHECKLIST.map((item, idx) => (
+            {CHECKLIST.map((item) => (
               <View key={item.title} style={styles.checkItem}>
-                <Badge label={`${idx + 1}`} variant="positive" style={{ marginRight: spacing.sm }} />
+                <View
+                  style={[
+                    styles.iconBox,
+                    { backgroundColor: colors.positiveSubtle, borderRadius: radii.md, marginRight: spacing.sm },
+                  ]}
+                >
+                  <Ionicons name={item.icon} size={18} color={colors.positive} />
+                </View>
                 <View style={{ flex: 1 }}>
                   <Text variant="h4">{item.title}</Text>
-                  <Text variant="bodySmall" color="secondary" style={{ marginTop: 2 }}>
+                  <Text variant="caption" color="secondary">
                     {item.detail}
                   </Text>
                 </View>
@@ -59,17 +70,17 @@ export function SetupGuideScreen({ navigation, route }) {
 
         <View style={{ marginTop: spacing.xl, gap: spacing.sm }}>
           <Button
-            title="Open Camera & Validate"
+            title="Open Camera"
             variant="accent"
             size="lg"
             fullWidth
             onPress={() => navigation?.navigate('Capture', { cameraAngle })}
           />
           <Button
-            title="Change Camera Angle"
+            title="Read Full User Manual"
             variant="ghost"
             fullWidth
-            onPress={() => navigation?.goBack()}
+            onPress={() => navigation?.navigate('Manual')}
           />
         </View>
       </ScrollView>
@@ -81,11 +92,21 @@ const styles = StyleSheet.create({
   scroll: {
     flexGrow: 1,
   },
+  header: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+  },
   checkItem: {
     flexDirection: 'row',
-    alignItems: 'flex-start',
+    alignItems: 'center',
+  },
+  iconBox: {
+    width: 36,
+    height: 36,
+    alignItems: 'center',
+    justifyContent: 'center',
   },
 });
 
 export default SetupGuideScreen;
-

@@ -21,4 +21,5 @@ export { ProgressBar } from './primitives/ProgressBar';
 export { Gauge } from './primitives/Gauge';
 export { IconButton } from './primitives/IconButton';
 export { SafeScreen } from './primitives/SafeScreen';
+export { BrandLogo } from './primitives/BrandLogo';
 

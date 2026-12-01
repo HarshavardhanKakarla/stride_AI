@@ -4,25 +4,31 @@
 
 import React from 'react';
 import { StyleSheet, View } from 'react-native';
-import { SafeScreen, Text, IconButton, Button, useTheme } from '../../../platform/design';
+import { Ionicons } from '@expo/vector-icons';
+import { BrandLogo, SafeScreen, Text, IconButton, Button, useTheme } from '../../../platform/design';
 import { RunList } from '../components/RunList';
 import { useRunHistory } from '../hooks/useRunHistory';
 
 const FILTERS = ['all', 'side', 'front', 'rear'];
 
 export function HistoryScreen({ navigation }) {
-  const { spacing } = useTheme();
+  const { colors, spacing } = useTheme();
   const { runs, filterAngle, isLoading, setFilterAngle, refresh } = useRunHistory();
 
   return (
     <SafeScreen style={{ paddingHorizontal: spacing.lg, paddingTop: spacing.md }}>
       <View style={styles.header}>
-        <Text variant="h1">Run History</Text>
+        <View style={styles.titleWrap}>
+          <BrandLogo size={28} />
+          <Text variant="h2" style={{ marginLeft: 10 }}>
+            History
+          </Text>
+        </View>
         <View style={styles.headerActions}>
-          <Button
-            title="Trends"
-            size="sm"
-            variant="secondary"
+          <IconButton
+            icon={<Ionicons name="trending-up-outline" size={18} color={colors.textPrimary} />}
+            label="Trends"
+            size={36}
             onPress={() => navigation?.navigate('Trends')}
           />
           <Button
@@ -67,8 +73,13 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     alignItems: 'center',
   },
+  titleWrap: {
+    flexDirection: 'row',
+    alignItems: 'center',
+  },
   headerActions: {
     flexDirection: 'row',
+    alignItems: 'center',
     gap: 8,
   },
   filterRow: {
@@ -78,4 +89,3 @@ const styles = StyleSheet.create({
 });
 
 export default HistoryScreen;
-

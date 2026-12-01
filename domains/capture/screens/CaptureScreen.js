@@ -1,37 +1,40 @@
 /**
- * @fileoverview Live recording screen with VisionCamera, real-time pose skeleton, setup validation, and 60s timer.
+ * @fileoverview Crash-safe live recording screen with VisionCamera, branded HUD, and pose overlay.
  */
 
 import React, { useRef, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
-import { useFrameProcessor } from 'react-native-vision-camera';
-import { SafeScreen, Text, Button, IconButton, useTheme } from '../../../platform/design';
+import { useIsFocused } from '@react-navigation/native';
+import { Ionicons } from '@expo/vector-icons';
+import { SafeScreen, Text, Button, IconButton, Badge, useTheme } from '../../../platform/design';
 import { CameraPreview } from '../components/CameraPreview';
 import { RecordingControls } from '../components/RecordingControls';
-import { SetupValidator } from '../components/SetupValidator';
 import { BodyDetectionOverlay } from '../components/BodyDetectionOverlay';
 import { useCamera } from '../hooks/useCamera';
 import { useRecording } from '../hooks/useRecording';
 import { useSetupValidation } from '../hooks/useSetupValidation';
 import { useCaptureStore } from '../store/captureStore';
-import { SkeletonOverlay, PoseConfidence, useLandmarks } from '../../pose';
+import { SkeletonOverlay, useLandmarks } from '../../pose';
 
 export function CaptureScreen({ navigation, route }) {
-  const { spacing } = useTheme();
+  const { colors, radii, spacing } = useTheme();
+  const isFocused = useIsFocused();
   const cameraRef = useRef(null);
   const [layout, setLayout] = useState({ width: 0, height: 0 });
   const storeAngle = useCaptureStore((s) => s.selectedAngle);
   const cameraAngle = route?.params?.cameraAngle || storeAngle || 'side';
 
-  const { device, hasPermission, isChecking, toggleFacing, requestPermissions } = useCamera();
+  const { device, hasPermission, isChecking, toggleFacing, requestPermissions, openSettings } = useCamera();
   const { currentLandmarks, confidence, fullBodyDetected, frameBuffer } = useLandmarks();
   const validation = useSetupValidation(currentLandmarks, confidence, cameraAngle);
-  const { isRecording, elapsedMs, maxDurationMs, startRecording, stopRecording } = useRecording(cameraRef);
-
-  const frameProcessor = useFrameProcessor(() => {
-    'worklet';
-    // Native MediaPipe PoseLandmarker frame processor runs here in dev-client builds
-  }, []);
+  const {
+    isRecording,
+    elapsedMs,
+    maxDurationMs,
+    error: recordingError,
+    startRecording,
+    stopRecording,
+  } = useRecording(cameraRef);
 
   const handleRecordingFinished = (videoUri, durationMs) => {
     navigation?.navigate('Analysis', {
@@ -45,8 +48,9 @@ export function CaptureScreen({ navigation, route }) {
   if (isChecking) {
     return (
       <SafeScreen style={styles.centered}>
+        <Ionicons name="videocam-outline" size={36} color={colors.primary} style={{ marginBottom: spacing.sm }} />
         <Text variant="body" color="secondary">
-          Checking camera permissions...
+          Preparing camera...
         </Text>
       </SafeScreen>
     );
@@ -55,13 +59,24 @@ export function CaptureScreen({ navigation, route }) {
   if (!hasPermission) {
     return (
       <SafeScreen style={styles.centered}>
+        <View
+          style={[
+            styles.permissionIcon,
+            { backgroundColor: colors.primarySubtle, borderRadius: radii.full, marginBottom: spacing.md },
+          ]}
+        >
+          <Ionicons name="camera-outline" size={32} color={colors.primary} />
+        </View>
         <Text variant="h3" align="center">
-          Camera Permission Required
+          Camera Access Needed
         </Text>
         <Text variant="bodySmall" color="secondary" align="center" style={{ marginVertical: spacing.md }}>
-          StrideAI needs camera access to record and analyze your running form.
+          Allow camera permission to capture running form and compute gait metrics.
         </Text>
-        <Button title="Grant Camera Access" onPress={requestPermissions} />
+        <View style={{ width: '100%', gap: spacing.sm }}>
+          <Button title="Grant Camera Access" onPress={requestPermissions} fullWidth />
+          <Button title="Open App Settings" variant="secondary" onPress={openSettings} fullWidth />
+        </View>
       </SafeScreen>
     );
   }
@@ -75,8 +90,7 @@ export function CaptureScreen({ navigation, route }) {
         <CameraPreview
           ref={cameraRef}
           device={device}
-          isActive={true}
-          frameProcessor={frameProcessor}
+          isActive={isFocused}
         />
 
         <BodyDetectionOverlay
@@ -92,13 +106,49 @@ export function CaptureScreen({ navigation, route }) {
 
         <View style={[styles.topHud, { padding: spacing.md }]}>
           <View style={styles.topRow}>
-            <IconButton icon="←" label="Back" onPress={() => navigation?.goBack()} />
-            <PoseConfidence confidence={confidence} fullBodyDetected={fullBodyDetected} />
-            <IconButton icon="⇄" label="Flip Camera" onPress={toggleFacing} />
+            <IconButton
+              icon={<Ionicons name="arrow-back" size={20} color={colors.textPrimary} />}
+              label="Back"
+              onPress={() => navigation?.goBack()}
+            />
+
+            <View style={styles.centerPills}>
+              <Badge label={`${cameraAngle.toUpperCase()} • 30 FPS`} variant="info" />
+              {confidence > 0 ? (
+                <Badge
+                  label={fullBodyDetected ? `LOCKED ${Math.round(confidence * 100)}%` : `${Math.round(confidence * 100)}%`}
+                  variant={fullBodyDetected ? 'positive' : 'warning'}
+                />
+              ) : null}
+            </View>
+
+            <View style={styles.rightActions}>
+              <IconButton
+                icon={<Ionicons name="book-outline" size={19} color={colors.textPrimary} />}
+                label="User Manual"
+                onPress={() => navigation?.navigate('Manual')}
+              />
+              <IconButton
+                icon={<Ionicons name="camera-reverse-outline" size={20} color={colors.textPrimary} />}
+                label="Flip Camera"
+                onPress={toggleFacing}
+              />
+            </View>
           </View>
-          <View style={{ marginTop: spacing.sm }}>
-            <SetupValidator validation={validation} />
-          </View>
+
+          {recordingError || (validation?.warnings?.length > 0 && currentLandmarks?.length > 0) ? (
+            <View style={[styles.toastPill, { backgroundColor: colors.overlay, borderRadius: radii.full }]}>
+              <Ionicons
+                name={recordingError ? 'alert-circle-outline' : 'scan-outline'}
+                size={14}
+                color={recordingError ? colors.critical : colors.warning}
+                style={{ marginRight: 6 }}
+              />
+              <Text variant="caption" style={{ color: '#FFFFFF' }}>
+                {recordingError || validation.warnings[0]}
+              </Text>
+            </View>
+          ) : null}
         </View>
 
         <View style={styles.bottomHud}>
@@ -122,6 +172,12 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     padding: 24,
   },
+  permissionIcon: {
+    width: 68,
+    height: 68,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
   cameraContainer: {
     flex: 1,
     position: 'relative',
@@ -136,7 +192,25 @@ const styles = StyleSheet.create({
   topRow: {
     flexDirection: 'row',
     justifyContent: 'space-between',
-    alignItems: 'flex-start',
+    alignItems: 'center',
+  },
+  centerPills: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+  },
+  rightActions: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+  },
+  toastPill: {
+    alignSelf: 'center',
+    flexDirection: 'row',
+    alignItems: 'center',
+    paddingHorizontal: 12,
+    paddingVertical: 6,
+    marginTop: 10,
   },
   bottomHud: {
     position: 'absolute',
@@ -147,4 +221,3 @@ const styles = StyleSheet.create({
 });
 
 export default CaptureScreen;
-

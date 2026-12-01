@@ -4,8 +4,14 @@
     "slug": "stride-ai",
     "version": "1.0.0",
     "orientation": "portrait",
+    "icon": "./assets/icon.png",
     "userInterfaceStyle": "automatic",
     "scheme": "strideai",
+    "splash": {
+      "image": "./assets/splash-icon.png",
+      "resizeMode": "contain",
+      "backgroundColor": "#0A0A0F"
+    },
     "ios": {
       "supportsTablet": true,
       "bundleIdentifier": "com.kinetiq.strideai",
@@ -19,6 +25,7 @@
     "android": {
       "package": "com.kinetiq.strideai",
       "adaptiveIcon": {
+        "foregroundImage": "./assets/adaptive-icon.png",
         "backgroundColor": "#0A0A0F"
       },
       "permissions": [

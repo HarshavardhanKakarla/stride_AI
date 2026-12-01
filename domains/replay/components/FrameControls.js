@@ -4,6 +4,7 @@
 
 import React from 'react';
 import { StyleSheet, View } from 'react-native';
+import { Ionicons } from '@expo/vector-icons';
 import { IconButton, Text, useTheme } from '../../../platform/design';
 
 export function FrameControls({
@@ -14,14 +15,20 @@ export function FrameControls({
   onStepForward,
   onStepBackward,
 }) {
-  const { spacing } = useTheme();
+  const { colors, spacing } = useTheme();
 
   return (
     <View style={[styles.container, { gap: spacing.xs }]}>
       <IconButton icon="-5" label="Back 5 frames" onPress={() => onStepBackward?.(5)} />
       <IconButton icon="-1" label="Back 1 frame" onPress={() => onStepBackward?.(1)} />
       <IconButton
-        icon={isPlaying ? '⏸' : '▶'}
+        icon={
+          <Ionicons
+            name={isPlaying ? 'pause' : 'play'}
+            size={20}
+            color={isPlaying ? colors.primary : colors.textPrimary}
+          />
+        }
         label={isPlaying ? 'Pause' : 'Play'}
         active={isPlaying}
         onPress={onTogglePlay}
@@ -51,4 +58,3 @@ const styles = StyleSheet.create({
 });
 
 export default FrameControls;
-
