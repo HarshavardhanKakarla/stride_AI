@@ -1,0 +1,72 @@
+{
+  "name": "stride-ai",
+  "version": "1.0.0",
+  "main": "index.js",
+  "scripts": {
+    "start": "npx expo start --dev-client",
+    "android": "npx expo run:android",
+    "ios": "npx expo run:ios",
+    "test": "jest --coverage",
+    "lint": "eslint .",
+    "format": "prettier --write '**/*.{js,jsx,json}'"
+  },
+  "dependencies": {
+    "react": "~19.2.0",
+    "react-native": "~0.83.0",
+    "expo": "~55.0.0",
+    "@react-navigation/native": "~7.3.0",
+    "@react-navigation/native-stack": "~7.3.0",
+    "@react-navigation/bottom-tabs": "~7.3.0",
+    "react-native-screens": "~4.9.0",
+    "react-native-safe-area-context": "~5.4.0",
+    "react-native-reanimated": "~4.1.7",
+    "react-native-worklets": "~0.7.0",
+    "react-native-gesture-handler": "~2.24.0",
+    "zustand": "~5.0.0",
+    "@tanstack/react-query": "~5.65.0",
+    "expo-camera": "~55.0.0",
+    "expo-av": "~16.0.8",
+    "expo-file-system": "~55.0.0",
+    "expo-sqlite": "~55.0.0",
+    "expo-print": "~55.0.0",
+    "expo-sharing": "~55.0.0",
+    "expo-video-thumbnails": "~55.0.0",
+    "expo-media-library": "~55.0.0",
+    "@react-native-async-storage/async-storage": "~2.1.0",
+    "react-native-vision-camera": "~4.7.0",
+    "react-native-skia": "~2.15.5",
+    "react-native-svg": "~15.11.0",
+    "victory-native": "~43.0.0",
+    "date-fns": "~4.1.0",
+    "uuid": "~11.0.0"
+  },
+  "devDependencies": {
+    "jest": "~29.7.0",
+    "jest-expo": "~55.0.0",
+    "@testing-library/react-native": "~12.9.0",
+    "eslint": "~9.17.0",
+    "prettier": "~3.4.0",
+    "babel-preset-expo": "~12.0.0",
+    "react-test-renderer": "~19.2.0"
+  },
+  "jest": {
+    "preset": "jest-expo",
+    "transformIgnorePatterns": [
+      "node_modules/(?!((jest-)?react-native|@react-native(-community)?)|expo(nent)?|@expo(nent)?/.*|react-navigation|@react-navigation/.*|victory-native|react-native-svg|react-native-reanimated|react-native-gesture-handler|react-native-screens|react-native-safe-area-context|@react-native-async-storage/async-storage|react-native-skia|react-native-vision-camera)"
+    ],
+    "moduleNameMapper": {
+      "^@capture/(.*)$": "<rootDir>/domains/capture/$1",
+      "^@pose/(.*)$": "<rootDir>/domains/pose/$1",
+      "^@biomechanics/(.*)$": "<rootDir>/domains/biomechanics/$1",
+      "^@replay/(.*)$": "<rootDir>/domains/replay/$1",
+      "^@coaching/(.*)$": "<rootDir>/domains/coaching/$1",
+      "^@scoring/(.*)$": "<rootDir>/domains/scoring/$1",
+      "^@reporting/(.*)$": "<rootDir>/domains/reporting/$1",
+      "^@history/(.*)$": "<rootDir>/domains/history/$1",
+      "^@comparison/(.*)$": "<rootDir>/domains/comparison/$1",
+      "^@engine/(.*)$": "<rootDir>/engine/$1",
+      "^@platform/(.*)$": "<rootDir>/platform/$1"
+    }
+  },
+  "private": true
+}

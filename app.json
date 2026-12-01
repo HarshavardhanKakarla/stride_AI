@@ -1,0 +1,71 @@
+{
+  "expo": {
+    "name": "StrideAI",
+    "slug": "stride-ai",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "userInterfaceStyle": "automatic",
+    "scheme": "strideai",
+    "newArchEnabled": true,
+    "ios": {
+      "supportsTablet": true,
+      "bundleIdentifier": "com.kinetiq.strideai",
+      "infoPlist": {
+        "NSCameraUsageDescription": "StrideAI uses the camera for real-time pose tracking and high-frame-rate gait capture.",
+        "NSMicrophoneUsageDescription": "StrideAI optionally records audio alongside your running form video.",
+        "NSPhotoLibraryUsageDescription": "StrideAI accesses your photo library so you can import existing running videos for gait analysis.",
+        "NSPhotoLibraryAddUsageDescription": "StrideAI saves analyzed running videos and biomechanical reports to your media library."
+      }
+    },
+    "android": {
+      "package": "com.kinetiq.strideai",
+      "adaptiveIcon": {
+        "backgroundColor": "#0A0A0F"
+      },
+      "permissions": [
+        "android.permission.CAMERA",
+        "android.permission.RECORD_AUDIO",
+        "android.permission.READ_MEDIA_VIDEO",
+        "android.permission.READ_MEDIA_IMAGES",
+        "android.permission.READ_EXTERNAL_STORAGE",
+        "android.permission.WRITE_EXTERNAL_STORAGE",
+        "android.permission.READ_MEDIA_VISUAL_USER_SELECTED",
+        "android.permission.ACCESS_MEDIA_LOCATION",
+        "android.permission.READ_MEDIA_AUDIO"
+      ]
+    },
+    "plugins": [
+      [
+        "expo-camera",
+        {
+          "cameraPermission": "Allow StrideAI to access your camera to record running form videos.",
+          "microphonePermission": "Allow StrideAI to access your microphone during video recording.",
+          "recordAudioAndroid": true
+        }
+      ],
+      [
+        "expo-media-library",
+        {
+          "photosPermission": "Allow StrideAI to access your media library to import running videos.",
+          "savePhotosPermission": "Allow StrideAI to save analyzed videos and reports to your media library.",
+          "isAccessMediaLocationEnabled": true
+        }
+      ],
+      [
+        "react-native-vision-camera",
+        {
+          "cameraPermissionText": "StrideAI uses the camera for real-time pose tracking and high-frame-rate gait capture.",
+          "enableMicrophonePermission": true,
+          "microphonePermissionText": "StrideAI optionally records audio alongside your running form video."
+        }
+      ],
+      "expo-sqlite"
+    ],
+    "extra": {
+      "eas": {
+        "projectId": "5f576f65-2ef9-4f09-91a3-42bd961dc934"
+      }
+    },
+    "owner": "harsha_19"
+  }
+}
