@@ -6,7 +6,6 @@
     "orientation": "portrait",
     "userInterfaceStyle": "automatic",
     "scheme": "strideai",
-    "newArchEnabled": true,
     "ios": {
       "supportsTablet": true,
       "bundleIdentifier": "com.kinetiq.strideai",
@@ -59,7 +58,8 @@
           "microphonePermissionText": "StrideAI optionally records audio alongside your running form video."
         }
       ],
-      "expo-sqlite"
+      "expo-sqlite",
+      "expo-video"
     ],
     "extra": {
       "eas": {

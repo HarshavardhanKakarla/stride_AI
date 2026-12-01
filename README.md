@@ -43,7 +43,7 @@ StrideAI/
 - **Mobile:** React Native `0.83` (`newArchEnabled`), Expo SDK `55`, React `19.2` (JavaScript ES6+ with JSDoc)
 - **State & Data:** Zustand `5.x`, TanStack Query `5.x`, `expo-sqlite`, `expo-file-system`, `AsyncStorage`
 - **Navigation & UI:** React Navigation `7.x`, `react-native-reanimated` `4.x`, `react-native-gesture-handler` `2.x`, `react-native-svg`, `victory-native`
-- **Camera & Media:** `react-native-vision-camera` `4.x`, `expo-camera`, `expo-av`, `expo-video-thumbnails`
+- **Camera & Media:** `react-native-vision-camera` `4.x`, `expo-camera`, `expo-video`, `expo-video-thumbnails`
 - **Reports:** `expo-print`, `expo-sharing`
 - **Testing:** Jest + `jest-expo` + React Native Testing Library
 
