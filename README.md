@@ -59,7 +59,7 @@ StrideAI/
 ### Installation
 
 ```bash
-npm install --legacy-peer-deps
+npm install
 ```
 
 ### Running Tests
